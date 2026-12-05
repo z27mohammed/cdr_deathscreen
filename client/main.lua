@@ -1,0 +1,279 @@
+lib.locale()
+
+local lang = GetConvar('ox:locale', 'en')
+
+local dead = false
+local deathAt = 0
+local called = false
+local ems = 0
+local respawning = false
+local ignoreFrameworkUntil = 0
+local callCooldownUntil = 0
+local autoRetryAt = 0       -- throttles the bleed-out auto-respawn when the server refuses it
+local lastRefusal
+
+local function dbg(...)
+    if Config.Debug then print('^5[cdr_deathscreen]^0', ...) end
+end
+
+-- Keys sent to the NUI (everything the overlay prints)
+local uiKeys = {
+    'title', 'status_bleeding', 'status_called', 'label_bleed', 'ems_count', 'ems_none',
+    'hint_call', 'hint_called', 'hint_calling', 'hint_wait', 'hint_respawn', 'btn_respawn', 'fee_note', 'free',
+}
+
+local function uiStrings()
+    local t = {}
+    for i = 1, #uiKeys do t[uiKeys[i]] = locale(uiKeys[i]) end
+    return t
+end
+
+local function notify(desc, kind)
+    lib.notify({ title = locale('title'), description = desc, type = kind or 'inform' })
+end
+
+-- ---------------------------------------------------------------- helpers
+
+local function nearestHospital(coords)
+    local best, bestDist
+    for i = 1, #Config.Hospitals do
+        local c = Config.Hospitals[i].coords
+        local d = #(coords - vec3(c.x, c.y, c.z))
+        if not bestDist or d < bestDist then best, bestDist = i, d end
+    end
+    return best
+end
+
+local function streetName(coords)
+    local hash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
+    return GetStreetNameFromHashKey(hash)
+end
+
+local function respawnUnlockIn()
+    local left = Config.RespawnDelay - (GetGameTimer() - deathAt) / 1000
+    if Config.RespawnIfNoEMS and ems == 0 then return 0 end
+    return math.max(0, left)
+end
+
+local function bleedLeft()
+    return math.max(0, Config.BleedoutTime - (GetGameTimer() - deathAt) / 1000)
+end
+
+-- ---------------------------------------------------------------- dispatch (client-side senders)
+
+local function sendDispatch(mode, coords)
+    local street = streetName(coords)
+    local title, msg = locale('dispatch_title'), locale('dispatch_msg', street)
+    if mode == 'ps-dispatch' then
+        TriggerServerEvent('ps-dispatch:server:notify', {
+            dispatchcodename = 'civdown', dispatchCode = '10-47', codeName = 'civdown', code = '10-47',
+            priority = 1, jobs = { 'ems' }, coords = coords, street = street, message = msg,
+            dispatchMessage = title, firstStreet = street, alertTime = 10, origin = coords,
+            icon = 'fas fa-user-injured', blipSprite = 153, blipColour = 1, blipScale = 1.2, blipLength = 2,
+        })
+    elseif mode == 'cd_dispatch' then
+        TriggerServerEvent('cd_dispatch:AddNotification', {
+            job_table = Config.EMSJobs, coords = coords, title = '10-47 - ' .. title, message = msg,
+            flash = 0, unique_id = tostring(math.random(1000000, 9999999)),
+            blip = { sprite = 153, scale = 1.2, colour = 1, flashes = false, text = title, time = 5, radius = 0 },
+        })
+    elseif mode == 'qs-dispatch' then
+        TriggerServerEvent('qs-dispatch:server:CreateDispatchCall', {
+            job = Config.EMSJobs, callLocation = coords, callCode = { code = '10-47', snippet = title },
+            message = msg, flashes = false,
+            blip = { sprite = 153, scale = 1.3, colour = 1, flashes = true, text = title, time = 20000 },
+        })
+    end
+end
+
+local function callMedic()
+    if called or respawning then return end
+    if GetGameTimer() < callCooldownUntil then return end
+    callCooldownUntil = GetGameTimer() + 3000
+    SendNUIMessage({ action = 'calling' })
+    local coords = GetEntityCoords(cache.ped)
+    local ok, mode, count = lib.callback.await('cdr_deathscreen:call', false, coords)
+    if not ok then
+        SendNUIMessage({ action = 'callFailed' })
+        notify(locale(mode or 'invalid'), 'error')
+        return
+    end
+    if mode ~= 'fallback' then sendDispatch(mode, coords) end
+    called = true
+    ems = tonumber(count) or ems
+    notify(locale('call_sent'), 'success')
+    SendNUIMessage({ action = 'called', ems = ems })
+end
+
+-- Built-in alert for EMS players when no dispatch resource is running
+RegisterNetEvent('cdr_deathscreen:client:alert', function(coords)
+    if type(coords) ~= 'vector3' then return end
+    notify(locale('alert_notify', streetName(coords)), 'warning')
+    local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
+    SetBlipSprite(blip, 153)
+    SetBlipColour(blip, 1)
+    SetBlipScale(blip, 1.1)
+    SetBlipFlashes(blip, true)
+    SetBlipRoute(blip, true)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(locale('dispatch_title'))
+    EndTextCommandSetBlipName(blip)
+    SetTimeout(Config.FallbackBlipSeconds * 1000, function()
+        if DoesBlipExist(blip) then RemoveBlip(blip) end
+    end)
+end)
+
+-- ---------------------------------------------------------------- respawn
+
+local function respawn(auto)
+    if not dead or respawning then return end
+    if auto and GetGameTimer() < autoRetryAt then return end
+    if respawnUnlockIn() > 0 and bleedLeft() > 0 then return end
+    respawning = true
+    local idx = nearestHospital(GetEntityCoords(cache.ped))
+    local ok, result = lib.callback.await('cdr_deathscreen:respawn', false, idx)
+    if not ok then
+        respawning = false
+        if auto then
+            autoRetryAt = GetGameTimer() + 10000
+            if lastRefusal == result then return end -- same reason again: stay quiet
+        end
+        lastRefusal = result
+        notify(locale(result or 'invalid'), 'error')
+        return
+    end
+    lastRefusal = nil
+
+    local h = Config.Hospitals[idx]
+    DoScreenFadeOut(600)
+    while not IsScreenFadedOut() do Wait(50) end
+    SendNUIMessage({ action = 'hide' })
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+
+    local c = h.coords
+    RequestCollisionAtCoord(c.x, c.y, c.z)
+    NetworkResurrectLocalPlayer(c.x, c.y, c.z, c.w, true, false)
+    local ped = PlayerPedId()
+    SetEntityCoordsNoOffset(ped, c.x, c.y, c.z, false, false, false)
+    SetEntityHeading(ped, c.w)
+    ClearPedTasksImmediately(ped)
+    ClearPedBloodDamage(ped)
+    SetEntityHealth(ped, GetEntityMaxHealth(ped))
+    FreezeEntityPosition(ped, false)
+    local t = GetGameTimer() + 4000
+    while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() < t do Wait(50) end
+    Wait(400)
+    DoScreenFadeIn(800)
+
+    ignoreFrameworkUntil = GetGameTimer() + 5000
+    dead = false
+    respawning = false
+    TriggerServerEvent('cdr_deathscreen:server:revived')
+    notify(locale('respawned', h.name), 'success')
+    if tonumber(result) and result > 0 then notify(locale('fee_paid', result), 'inform') end
+end
+
+RegisterNUICallback('respawn', function(_, cb)
+    cb('ok')
+    respawn()
+end)
+
+-- ---------------------------------------------------------------- death / revive
+
+local function refreshEms()
+    local count = lib.callback.await('cdr_deathscreen:ems', false)
+    if type(count) == 'number' then ems = count end
+end
+
+local function holdLoop()
+    CreateThread(function()
+        local holdStart
+        local lastEms = 0
+        local lastTick = 0
+        while dead do
+            Wait(0)
+            local now = GetGameTimer()
+            if not respawning then
+                if not called and IsControlPressed(0, Config.Keys.call) then
+                    holdStart = holdStart or now
+                    SendNUIMessage({ action = 'hold', progress = math.min(1, (now - holdStart) / Config.CallHoldTime) })
+                    if now - holdStart >= Config.CallHoldTime then
+                        holdStart = nil
+                        SendNUIMessage({ action = 'hold', progress = 0 })
+                        callMedic()
+                    end
+                elseif holdStart then
+                    holdStart = nil
+                    SendNUIMessage({ action = 'hold', progress = 0 })
+                end
+                if IsControlJustPressed(0, Config.Keys.respawn) then respawn() end
+            end
+            if now - lastTick >= 200 then
+                lastTick = now
+                SendNUIMessage({
+                    action = 'tick', bleed = bleedLeft(), unlock = respawnUnlockIn(),
+                    ems = ems, called = called,
+                })
+                if bleedLeft() <= 0 and not respawning then respawn(true) end
+            end
+            if now - lastEms >= 15000 then
+                lastEms = now
+                CreateThread(refreshEms)
+            end
+        end
+    end)
+end
+
+local function onDeath()
+    dead = true
+    deathAt = GetGameTimer()
+    called = false
+    respawning = false
+    callCooldownUntil = 0
+    autoRetryAt = 0
+    lastRefusal = nil
+    dbg('death')
+    TriggerServerEvent('cdr_deathscreen:server:died')
+    SendNUIMessage({
+        action = 'show', lang = lang, rtl = lang == 'ar', strings = uiStrings(),
+        accent = Config.AccentColor, blur = Config.BlurBackground,
+        bleedTotal = Config.BleedoutTime, delay = Config.RespawnDelay, fee = Config.RespawnFee,
+        callKey = Config.Keys.callLabel, respawnKey = Config.Keys.respawnLabel,
+    })
+    SetNuiFocus(true, true)
+    SetNuiFocusKeepInput(true)
+    CreateThread(function()
+        refreshEms()
+        holdLoop()
+    end)
+end
+
+local function onRevive()
+    dead = false
+    dbg('revived')
+    SendNUIMessage({ action = 'hide' })
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+    TriggerServerEvent('cdr_deathscreen:server:revived')
+end
+
+CreateThread(function()
+    while not Bridge.IsLoaded() do Wait(1000) end
+    while true do
+        local ignore = GetGameTimer() < ignoreFrameworkUntil
+        local isDead = Bridge.IsDead(ignore)
+        if isDead and not dead and not respawning then
+            onDeath()
+        elseif not isDead and dead and not respawning then
+            onRevive()
+        end
+        Wait(250)
+    end
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+end)

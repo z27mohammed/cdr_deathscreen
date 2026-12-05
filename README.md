@@ -1,0 +1,49 @@
+# cdr_deathscreen: Death / Respawn Screen for FiveM
+> **v1.0.0, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+
+A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
+
+- **Frameworks:** Qbox, QBCore, ESX (auto-detected)
+- **Languages:** English, Italiano, العربية (full RTL layout)
+- **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) only. Dispatch resources are optional and auto-detected.
+- **License:** MIT, free
+
+## Features
+- **Bleed-out timer** (default 300 s) shown as a countdown ring. At zero the player is respawned automatically.
+- **Hold [E] to call a medic.** Sends an alert through `ps-dispatch`, `cd_dispatch` or `qs-dispatch` (first one running). Without any of them, every on-duty EMS player gets a notification and a map blip. Shows "medic called" and how many EMS are on duty.
+- **Respawn button** (or press [G]) unlocks after a delay (default 60 s), or immediately when no EMS is on duty. Respawns at the **nearest hospital** from your list and revives the player.
+- **Optional respawn fee** (default 0 = nothing is charged), taken from bank or cash.
+- Server-side checks: the delay, the fee and the dead state are validated on the server, not trusted from the client.
+
+## Install
+1. Drop `cdr_deathscreen` in your resources and `ensure cdr_deathscreen` **after** your framework and ox_lib.
+2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
+3. **Turn off your framework's own death screen / respawn** (qbx_medical or qb-ambulancejob death handling, esx_ambulancejob death screen) so the two do not fight. Keep the medical resource itself for treatment and revives.
+4. Edit `config.lua` (hospitals, timers, fee, EMS job names).
+
+## Config
+`config.lua`:
+- `BleedoutTime`, `RespawnDelay`, `RespawnIfNoEMS`
+- `RespawnFee`, `FeeAccount`, `RespawnIfBroke` (free respawn when the player cannot pay)
+- `Keys` (call / respawn control ids and the letters shown on screen), `CallHoldTime`, `CallCooldown`
+- `EMSJobs`: job names counted as EMS (QBCore / Qbox: on duty only; ESX has no duty flag, so everyone with the job counts)
+- `Dispatch`: `'auto'`, `'ps-dispatch'`, `'cd_dispatch'`, `'qs-dispatch'` or `'none'`
+- `Hospitals`: list of `{ name, coords = vec4(...) }`, the nearest one is used
+- `AccentColor`, `BlurBackground`, `Debug` (keep `false` in production)
+
+## How revive works
+The client resurrects the ped at the hospital (works with any setup). The server also clears the framework's dead flags and, when present, fires the framework's own revive event: `qbx_medical`, `qb-ambulancejob` or `esx_ambulancejob`.
+
+## Notes
+- The overlay uses NUI focus with keep-input, so the mouse cursor is visible and the keys still work.
+- Dispatch payloads are sent as the most common format of each dispatch script. If your version expects other fields, set `Config.Dispatch = 'none'` to use the built-in alert, or tell us on Discord.
+
+## Italiano
+Schermata di morte con anello di dissanguamento, chiamata ai medici (tieni premuto **E**) e rinascita all'ospedale più vicino dopo un ritardo configurabile (subito se nessun medico è in servizio). Costo di rinascita opzionale (default 0). Lingua: `setr ox:locale "it"`. Disattiva la schermata di morte del tuo framework.
+
+## العربية
+شاشة موت مع حلقة عدّ تنازلي للنزيف، واستدعاء المسعفين (اضغط مطولاً على **E**)، والإنعاش في أقرب مستشفى بعد مهلة قابلة للتعديل (فوراً إذا لم يكن هناك مسعفون). رسوم الإنعاش اختيارية (الافتراضي 0). اللغة: `setr ox:locale "ar"`. عطّل شاشة الموت الخاصة بالفريمورك.
+
+## Support
+Discord: https://discord.gg/N7MJxzhPAS (#support, #bug-reports). English, Italiano, العربية.
+Made by Cedar Scripts.

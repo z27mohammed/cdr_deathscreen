@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>cdr_deathscreen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="veil"></div>
+    <main class="stage">
+      <h1 id="title" class="title"></h1>
+      <p id="status" class="status"></p>
+
+      <div class="ring-wrap" dir="ltr">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="88"></circle>
+          <circle class="fill" id="ringFill" cx="100" cy="100" r="88"></circle>
+          <circle class="hold" id="ringHold" cx="100" cy="100" r="95"></circle>
+        </svg>
+        <div class="ring-text">
+          <b id="time">0:00</b>
+          <span id="bleedLabel"></span>
+        </div>
+      </div>
+
+      <p id="ems" class="ems"></p>
+
+      <div class="actions">
+        <div id="callHint" class="hint call"></div>
+        <button id="respawnBtn" class="btn" disabled></button>
+        <div id="respawnHint" class="hint"></div>
+        <div id="fee" class="fee hidden"></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
