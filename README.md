@@ -44,6 +44,13 @@ Schermata di morte con anello di dissanguamento, chiamata ai medici (tieni premu
 ## العربية
 شاشة موت مع حلقة عدّ تنازلي للنزيف، واستدعاء المسعفين (اضغط مطولاً على **E**)، والإنعاش في أقرب مستشفى بعد مهلة قابلة للتعديل (فوراً إذا لم يكن هناك مسعفون). رسوم الإنعاش اختيارية (الافتراضي 0). اللغة: `setr ox:locale "ar"`. عطّل شاشة الموت الخاصة بالفريمورك.
 
+## More from Cedar Scripts
+Cedar Scripts also makes paid FiveM scripts. Full store: https://cedarscripts.gumroad.com
+
+- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation): €22.99
+- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi): €17.99
+- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro): €7.99
+
 ## Support
 Discord: https://discord.gg/N7MJxzhPAS (#support, #bug-reports). English, Italiano, العربية.
 Made by Cedar Scripts.
