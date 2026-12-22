@@ -45,11 +45,16 @@ Schermata di morte con anello di dissanguamento, chiamata ai medici (tieni premu
 شاشة موت مع حلقة عدّ تنازلي للنزيف، واستدعاء المسعفين (اضغط مطولاً على **E**)، والإنعاش في أقرب مستشفى بعد مهلة قابلة للتعديل (فوراً إذا لم يكن هناك مسعفون). رسوم الإنعاش اختيارية (الافتراضي 0). اللغة: `setr ox:locale "ar"`. عطّل شاشة الموت الخاصة بالفريمورك.
 
 ## More from Cedar Scripts
-Cedar Scripts also makes paid FiveM scripts. Full store: https://cedarscripts.gumroad.com
+Cedar Scripts also makes paid scripts for Qbox, QBCore and ESX, in English, Italian and Arabic.
 
-- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation): €22.99
-- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi): €17.99
-- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro): €7.99
+- [HUD Pro](https://cedarscripts.gumroad.com/l/cdr-hud-pro), €19.99: HUD that players rearrange by dragging, with a server default and locks
+- [Cedar UI](https://cedarscripts.gumroad.com/l/cdr-ui), €19.99: notifications, menus, dialogs, progress and 8 skill checks in 6 themes
+- [Cedar Arcade](https://cedarscripts.gumroad.com/l/cdr-arcade), €24.99: 8 original arcade games on cabinets you place, with tickets and tournaments
+- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation), €22.99: co-op archaeology job
+- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi), €17.99: celebrity photo job
+- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro), €7.99: bands, rhythm charts and a leaderboard for `cdr_busking`
+
+Full store: https://cedarscripts.gumroad.com
 
 ## Support
 Discord: https://discord.gg/N7MJxzhPAS (#support, #bug-reports). English, Italiano, العربية.
