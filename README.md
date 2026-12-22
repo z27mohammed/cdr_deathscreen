@@ -1,4 +1,4 @@
-# cdr_deathscreen: Death / Respawn Screen for FiveM
+# cdr_deathscreen: free FiveM death screen for Qbox, QBCore and ESX
 > **v1.0.0, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
 
 A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
@@ -20,6 +20,8 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 - Server-side checks: the delay, the fee and the dead state are validated on the server, not trusted from the client.
 
 ## Install
+**[Download cdr_deathscreen.zip](https://github.com/z27mohammed/cdr_deathscreen/releases/latest/download/cdr_deathscreen.zip)** and unpack it.
+
 1. Drop `cdr_deathscreen` in your resources and `ensure cdr_deathscreen` **after** your framework and ox_lib.
 2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
 3. **Turn off your framework's own death screen / respawn** (qbx_medical or qb-ambulancejob death handling, esx_ambulancejob death screen) so the two do not fight. Keep the medical resource itself for treatment and revives.
