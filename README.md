@@ -3,6 +3,10 @@
 
 A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
 
+<p><img src=".github/media/death.png" width="49%" alt="Death screen with bleed-out ring"> <img src=".github/media/death-arabic.png" width="49%" alt="Death screen with bleed-out ring, Arabic, right to left"></p>
+
+*UI renders: English and Arabic.*
+
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
 - **Languages:** English, Italiano, العربية (full RTL layout)
 - **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) only. Dispatch resources are optional and auto-detected.
@@ -47,6 +51,7 @@ Schermata di morte con anello di dissanguamento, chiamata ai medici (tieni premu
 ## More from Cedar Scripts
 Cedar Scripts also makes paid scripts for Qbox, QBCore and ESX, in English, Italian and Arabic.
 
+- **Free:** [cdr_loading](https://github.com/z27mohammed/cdr_loading), a loading screen you can play
 - [HUD Pro](https://cedarscripts.gumroad.com/l/cdr-hud-pro), €19.99: HUD that players rearrange by dragging, with a server default and locks
 - [Cedar UI](https://cedarscripts.gumroad.com/l/cdr-ui), €19.99: notifications, menus, dialogs, progress and 8 skill checks in 6 themes
 - [Cedar Arcade](https://cedarscripts.gumroad.com/l/cdr-arcade), €24.99: 8 original arcade games on cabinets you place, with tickets and tournaments
