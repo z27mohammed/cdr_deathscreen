@@ -5,7 +5,7 @@ lua54 'yes'
 name 'cdr_deathscreen'
 author 'Cedar Scripts'
 description 'Polished death / respawn screen: bleed-out ring, call EMS (ps-dispatch, cd_dispatch, qs-dispatch), nearest-hospital respawn with optional fee. Qbox / QBCore / ESX. EN / IT / AR (RTL). Support: discord.gg/N7MJxzhPAS'
-version '1.0.0'
+version '1.0.1'
 license 'MIT'
 
 dependencies {

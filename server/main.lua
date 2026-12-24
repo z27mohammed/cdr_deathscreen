@@ -60,16 +60,15 @@ lib.callback.register('cdr_deathscreen:call', function(source, coords)
     return true, mode, count
 end)
 
--- Respawn. Returns ok, reason-or-hospital-index
+-- Respawn. Returns ok, reason-or-fee-paid
 lib.callback.register('cdr_deathscreen:respawn', function(source, index)
     if busy[source] then return false, 'invalid' end
     local diedAt = deaths[source]
     if not diedAt then return false, 'not_dead' end
     if type(index) ~= 'number' or not Config.Hospitals[index] then return false, 'invalid' end
 
-    -- A server-side health read keeps a spoofed "died" report from buying a free teleport.
-    local ped = GetPlayerPed(source)
-    if ped == 0 or GetEntityHealth(ped) > 101 then return false, 'not_dead' end
+    -- Asked on the server, so a spoofed "died" report does not buy a free teleport.
+    if not Bridge.IsDown(source) then return false, 'not_dead' end
 
     local elapsed = (GetGameTimer() - diedAt) / 1000
     local ready = elapsed >= Config.RespawnDelay - 1
@@ -94,4 +93,11 @@ lib.callback.register('cdr_deathscreen:respawn', function(source, index)
     Bridge.Revive(source)
     busy[source] = nil
     return true, paid
+end)
+
+CreateThread(function()
+    Wait(10000)
+    if GetResourceState('esx_death') == 'started' then
+        print('^3[cdr_deathscreen] esx_death is running and draws its own death screen, so cdr_deathscreen stays off. Two screens would share the same keys.^0')
+    end
 end)

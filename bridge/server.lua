@@ -61,12 +61,36 @@ function Bridge.GetEMS()
     return #list, list
 end
 
+--- Medical scripts bring the ped back to life and play a death animation, so its health says nothing about the character.
+---@param src number
+---@return boolean
+function Bridge.IsDown(src)
+    local ped = GetPlayerPed(src)
+    if ped == 0 then return false end
+    if GetEntityHealth(ped) <= 101 then return true end
+    if framework == 'qbx' or framework == 'qb' then
+        local p = framework == 'qbx' and exports.qbx_core:GetPlayer(src) or framework == 'qb' and QBCore.Functions.GetPlayer(src)
+        local m = p and p.PlayerData and p.PlayerData.metadata
+        return m ~= nil and (m.isdead or m.inlaststand) and true or false
+    elseif framework == 'esx' then
+        local state = Player(src).state
+        return (state.dead or state.isDead) and true or false
+    end
+    return false
+end
+
 ---@param src number
 ---@param account 'cash'|'bank'
 ---@param amount number
 ---@return boolean
 function Bridge.RemoveMoney(src, account, amount)
     if amount <= 0 then return false end
+    if framework == 'qbx' or framework == 'qb' then
+        -- both let the bank account go below zero, so the balance is checked here
+        local p = framework == 'qbx' and exports.qbx_core:GetPlayer(src) or framework == 'qb' and QBCore.Functions.GetPlayer(src)
+        local money = p and p.PlayerData and p.PlayerData.money
+        if not money or (tonumber(money[account]) or 0) < amount then return false end
+    end
     if framework == 'qbx' then
         return exports.qbx_core:RemoveMoney(src, account, amount, 'respawn-fee') and true or false
     elseif framework == 'qb' then
@@ -111,5 +135,6 @@ function Bridge.Revive(src)
             TriggerClientEvent('esx_ambulancejob:revive', src)
         end
         Player(src).state:set('dead', false, true)
+        Player(src).state:set('isDead', false, true)
     end
 end

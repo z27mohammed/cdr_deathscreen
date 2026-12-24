@@ -34,6 +34,15 @@ end
 
 -- ---------------------------------------------------------------- helpers
 
+-- Medical scripts disable most controls while the player is down
+local function pressed(control)
+    return IsControlPressed(0, control) or IsDisabledControlPressed(0, control)
+end
+
+local function justPressed(control)
+    return IsControlJustPressed(0, control) or IsDisabledControlJustPressed(0, control)
+end
+
 local function nearestHospital(coords)
     local best, bestDist
     for i = 1, #Config.Hospitals do
@@ -164,6 +173,11 @@ local function respawn(auto)
     local t = GetGameTimer() + 4000
     while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() < t do Wait(50) end
     Wait(400)
+    -- a framework's revive may have put the player back where they died
+    if #(GetEntityCoords(PlayerPedId()) - vec3(c.x, c.y, c.z)) > 10.0 then
+        SetEntityCoordsNoOffset(PlayerPedId(), c.x, c.y, c.z, false, false, false)
+        SetEntityHeading(PlayerPedId(), c.w)
+    end
     DoScreenFadeIn(800)
 
     ignoreFrameworkUntil = GetGameTimer() + 5000
@@ -195,7 +209,7 @@ local function holdLoop()
             Wait(0)
             local now = GetGameTimer()
             if not respawning then
-                if not called and IsControlPressed(0, Config.Keys.call) then
+                if not called and pressed(Config.Keys.call) then
                     holdStart = holdStart or now
                     SendNUIMessage({ action = 'hold', progress = math.min(1, (now - holdStart) / Config.CallHoldTime) })
                     if now - holdStart >= Config.CallHoldTime then
@@ -207,7 +221,7 @@ local function holdLoop()
                     holdStart = nil
                     SendNUIMessage({ action = 'hold', progress = 0 })
                 end
-                if IsControlJustPressed(0, Config.Keys.respawn) then respawn() end
+                if justPressed(Config.Keys.respawn) then respawn() end
             end
             if now - lastTick >= 200 then
                 lastTick = now
@@ -260,13 +274,21 @@ end
 
 CreateThread(function()
     while not Bridge.IsLoaded() do Wait(1000) end
+    local aliveSince
     while true do
-        local ignore = GetGameTimer() < ignoreFrameworkUntil
-        local isDead = Bridge.IsDead(ignore)
-        if isDead and not dead and not respawning then
-            onDeath()
-        elseif not isDead and dead and not respawning then
-            onRevive()
+        local now = GetGameTimer()
+        -- esx_death (ESX 1.16 and newer) draws its own screen on the same keys: stay out of its way
+        local isDead = GetResourceState('esx_death') ~= 'started' and Bridge.IsDead(now < ignoreFrameworkUntil)
+        if isDead then
+            aliveSince = nil
+            if not dead and not respawning then onDeath() end
+        elseif dead and not respawning then
+            -- Medical scripts resurrect the ped a moment before they flag the player as down. One second alive = revived.
+            aliveSince = aliveSince or now
+            if now - aliveSince >= 1000 then
+                aliveSince = nil
+                onRevive()
+            end
         end
         Wait(250)
     end
