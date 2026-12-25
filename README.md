@@ -7,6 +7,8 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 
 *UI renders: English and Arabic.*
 
+**Want the menus, notifications and progress bars on your server to look good too?** That is Cedar UI, our paid interface kit with 6 themes: [try it in your browser](https://z27mohammed.github.io/cedar-demos/ui/).
+
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
 - **Languages:** English, Italiano, العربية (full RTL layout)
 - **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) only. Dispatch resources are optional and auto-detected.
