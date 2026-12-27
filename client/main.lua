@@ -16,6 +16,16 @@ local function dbg(...)
     if Config.Debug then print('^5[cdr_deathscreen]^0', ...) end
 end
 
+-- qbx_medical respawns a player who holds E for 5 seconds, or whose own timer ends, past this screen, its delay and its fee.
+-- Its client exports are the only switch. Found and written by Keith, Crown City RP.
+local medicalOff = false
+local function medicalRespawn(allow)
+    if allow == not medicalOff or GetResourceState('qbx_medical') ~= 'started' then return end
+    medicalOff = pcall(function()
+        if allow then exports.qbx_medical:AllowRespawn() else exports.qbx_medical:DisableRespawn() end
+    end) and not allow
+end
+
 -- Keys sent to the NUI (everything the overlay prints)
 local uiKeys = {
     'title', 'status_bleeding', 'status_called', 'label_bleed', 'ems_count', 'ems_none',
@@ -183,6 +193,7 @@ local function respawn(auto)
     ignoreFrameworkUntil = GetGameTimer() + 5000
     dead = false
     respawning = false
+    medicalRespawn(true)
     TriggerServerEvent('cdr_deathscreen:server:revived')
     notify(locale('respawned', h.name), 'success')
     if tonumber(result) and result > 0 then notify(locale('fee_paid', result), 'inform') end
@@ -249,6 +260,7 @@ local function onDeath()
     lastRefusal = nil
     dbg('death')
     TriggerServerEvent('cdr_deathscreen:server:died')
+    medicalRespawn(false)
     SendNUIMessage({
         action = 'show', lang = lang, rtl = lang == 'ar', strings = uiStrings(),
         accent = Config.AccentColor, blur = Config.BlurBackground,
@@ -264,6 +276,7 @@ local function onDeath()
 end
 
 local function onRevive()
+    medicalRespawn(true)
     dead = false
     dbg('revived')
     SendNUIMessage({ action = 'hide' })
@@ -295,7 +308,9 @@ CreateThread(function()
 end)
 
 AddEventHandler('onResourceStop', function(res)
+    if res == 'qbx_medical' then medicalOff = false end
     if res ~= GetCurrentResourceName() then return end
+    medicalRespawn(true)
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)
 end)

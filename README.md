@@ -1,5 +1,5 @@
 # cdr_deathscreen: free FiveM death screen for Qbox, QBCore and ESX
-> **v1.0.1, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+> **v1.0.2, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
 
 A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
 
@@ -26,7 +26,8 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 
 1. Drop `cdr_deathscreen` in your resources and `ensure cdr_deathscreen` **after** your framework and ox_lib.
 2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
-3. Keep your medical script (`qbx_medical` with `qbx_ambulancejob`, `qb-ambulancejob` or the older `esx_ambulancejob`): it still handles last stand, treatment and revives. If it draws its own death text or has its own respawn key, turn those off there, otherwise players see both.
+3. Keep your medical script (`qbx_medical` with `qbx_ambulancejob`, `qb-ambulancejob` or the older `esx_ambulancejob`): it still handles last stand, treatment and revives. If it draws its own death text or has its own respawn key, turn those off there, otherwise players see both. The respawn of `qbx_medical` is switched off by itself while a player is down.
+   - **`qb-ambulancejob`** has no such switch: holding [E] for more than 5 seconds after bleeding out starts its own respawn. The medic call needs only 1.5 seconds.
    - **ESX with `esx_death`** (the newest `esx_ambulancejob` needs it): it brings its own full death screen on the same keys. cdr_deathscreen then stays off and says so in the server console.
 4. Edit `config.lua` (hospitals, timers, fee, EMS job names).
 
@@ -44,6 +45,9 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 The client resurrects the ped at the hospital (works with any setup). The server asks the framework whether the character is down (Qbox and QBCore: dead or last stand, ESX: the dead state), clears those flags and, when present, fires the framework's own revive event: `qbx_medical`, `qb-ambulancejob` or `esx_ambulancejob`.
 
 ## Changelog
+**1.0.2** (2026-12-27), for Qbox:
+- `qbx_medical` could respawn a player past this screen, without the delay and the fee, when he held [E] for 5 seconds. Its own respawn is now off while the screen is up. Found and fixed by Keith of **Crown City RP**, where it has been running live. Thank you!
+
 **1.0.1** (2026-12-24), please update on Qbox, QBCore and ESX:
 - Respawn did not work next to `qbx_medical`, `qb-ambulancejob` or an `esx_ambulancejob` with its death animation: the server answered "You are not down". Those scripts bring the body back to life behind the animation, and we only looked at its health.
 - The screen no longer flashes and restarts its timer when a medical script takes over.
