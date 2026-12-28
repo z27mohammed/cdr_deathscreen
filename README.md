@@ -1,5 +1,5 @@
 # cdr_deathscreen: free FiveM death screen for Qbox, QBCore and ESX
-> **v1.0.2, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+> **v1.1.0, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
 
 A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
 
@@ -10,7 +10,7 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 **Want the menus, notifications and progress bars on your server to look good too?** That is Cedar UI, our paid interface kit with 6 themes: [try it in your browser](https://z27mohammed.github.io/cedar-demos/ui/).
 
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
-- **Languages:** English, Italiano, العربية (full RTL layout)
+- **Languages:** English, Italiano, العربية (full RTL layout), Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands. German, French, Spanish, Brazilian Portuguese, Turkish, Polish and Dutch are new. Better wording? Tell us on [Discord](https://discord.gg/N7MJxzhPAS)
 - **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) only. Dispatch resources are optional and auto-detected.
 - **License:** MIT, free
 
@@ -25,7 +25,7 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 **[Download cdr_deathscreen.zip](https://github.com/z27mohammed/cdr_deathscreen/releases/latest/download/cdr_deathscreen.zip)** and unpack it.
 
 1. Drop `cdr_deathscreen` in your resources and `ensure cdr_deathscreen` **after** your framework and ox_lib.
-2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
+2. Language: `setr ox:locale "en"` (or `it`, `ar`, `de`, `fr`, `es`, `pt-br`, `tr`, `pl`, `nl`) in server.cfg.
 3. Keep your medical script (`qbx_medical` with `qbx_ambulancejob`, `qb-ambulancejob` or the older `esx_ambulancejob`): it still handles last stand, treatment and revives. If it draws its own death text or has its own respawn key, turn those off there, otherwise players see both. The respawn of `qbx_medical` is switched off by itself while a player is down.
    - **`qb-ambulancejob`** has no such switch: holding [E] for more than 5 seconds after bleeding out starts its own respawn. The medic call needs only 1.5 seconds.
    - **ESX with `esx_death`** (the newest `esx_ambulancejob` needs it): it brings its own full death screen on the same keys. cdr_deathscreen then stays off and says so in the server console.
@@ -45,6 +45,11 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 The client resurrects the ped at the hospital (works with any setup). The server asks the framework whether the character is down (Qbox and QBCore: dead or last stand, ESX: the dead state), clears those flags and, when present, fires the framework's own revive event: `qbx_medical`, `qb-ambulancejob` or `esx_ambulancejob`.
 
 ## Changelog
+**1.1.0** (2026-12-28):
+- Seven new languages: Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands. Set them with `setr ox:locale`, for example `"de"` or `"pt-br"`.
+
+Your old `config.lua` keeps working.
+
 **1.0.2** (2026-12-27), for Qbox:
 - `qbx_medical` could respawn a player past this screen, without the delay and the fee, when he held [E] for 5 seconds. Its own respawn is now off while the screen is up. Found and fixed by Keith of **Crown City RP**, where it has been running live. Thank you!
 
