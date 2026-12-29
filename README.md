@@ -73,7 +73,7 @@ Schermata di morte con anello di dissanguamento, chiamata ai medici (tieni premu
 شاشة موت مع حلقة عدّ تنازلي للنزيف، واستدعاء المسعفين (اضغط مطولاً على **E**)، والإنعاش في أقرب مستشفى بعد مهلة قابلة للتعديل (فوراً إذا لم يكن هناك مسعفون). رسوم الإنعاش اختيارية (الافتراضي 0). اللغة: `setr ox:locale "ar"`. عطّل شاشة الموت الخاصة بالفريمورك.
 
 ## More from Cedar Scripts
-Cedar Scripts also makes paid scripts for Qbox, QBCore and ESX, in English, Italian and Arabic.
+Cedar Scripts also makes paid scripts for Qbox, QBCore and ESX, in ten languages.
 
 [![Cedar UI: notifications, menus, dialogs and skill checks](.github/media/cedar-ui.gif)](https://z27mohammed.github.io/cedar-demos/ui/)
 
