@@ -5,6 +5,7 @@ local lang = GetConvar('ox:locale', 'en')
 local dead = false
 local deathAt = 0
 local called = false
+local helpComing = false    -- a medic was on duty when the call went out
 local ems = 0
 local respawning = false
 local ignoreFrameworkUntil = 0
@@ -24,6 +25,22 @@ local function medicalRespawn(allow)
     medicalOff = pcall(function()
         if allow then exports.qbx_medical:AllowRespawn() else exports.qbx_medical:DisableRespawn() end
     end) and not allow
+end
+
+-- The page cannot blur the game behind it, only the game can. The fade time is above 0 while anything is blurred:
+-- then it belongs to another script and is left alone, ours follows when that one is gone.
+local blurred = false
+local function blurOn()
+    if blurred or respawning or not dead or not Config.BlurBackground or GetScreenblurFadeCurrentTime() > 0.0 then return end
+    blurred = true
+    TriggerScreenblurFadeIn(800.0)
+end
+
+local function blurOff(ms)
+    if not blurred then return end
+    blurred = false
+    if IsScreenblurFadeRunning() then DisableScreenblurFade() end
+    TriggerScreenblurFadeOut(ms)
 end
 
 -- Keys sent to the NUI (everything the overlay prints)
@@ -120,8 +137,9 @@ local function callMedic()
     if mode ~= 'fallback' then sendDispatch(mode, coords) end
     called = true
     ems = tonumber(count) or ems
-    notify(locale('call_sent'), 'success')
-    SendNUIMessage({ action = 'called', ems = ems })
+    helpComing = ems > 0
+    if helpComing then notify(locale('call_sent'), 'success') else notify(locale('ems_none'), 'warning') end
+    SendNUIMessage({ action = 'called', help = helpComing })
 end
 
 -- Built-in alert for EMS players when no dispatch resource is running
@@ -167,6 +185,7 @@ local function respawn(auto)
     DoScreenFadeOut(600)
     while not IsScreenFadedOut() do Wait(50) end
     SendNUIMessage({ action = 'hide' })
+    blurOff(400.0)
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)
 
@@ -238,8 +257,9 @@ local function holdLoop()
                 lastTick = now
                 SendNUIMessage({
                     action = 'tick', bleed = bleedLeft(), unlock = respawnUnlockIn(),
-                    ems = ems, called = called,
+                    ems = ems, called = called, help = helpComing and ems > 0,
                 })
+                blurOn()
                 if bleedLeft() <= 0 and not respawning then respawn(true) end
             end
             if now - lastEms >= 15000 then
@@ -254,6 +274,7 @@ local function onDeath()
     dead = true
     deathAt = GetGameTimer()
     called = false
+    helpComing = false
     respawning = false
     callCooldownUntil = 0
     autoRetryAt = 0
@@ -263,10 +284,11 @@ local function onDeath()
     medicalRespawn(false)
     SendNUIMessage({
         action = 'show', lang = lang, rtl = lang == 'ar', strings = uiStrings(),
-        accent = Config.AccentColor, blur = Config.BlurBackground,
+        accent = Config.AccentColor,
         bleedTotal = Config.BleedoutTime, delay = Config.RespawnDelay, fee = Config.RespawnFee,
         callKey = Config.Keys.callLabel, respawnKey = Config.Keys.respawnLabel,
     })
+    blurOn()
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(true)
     CreateThread(function()
@@ -280,6 +302,7 @@ local function onRevive()
     dead = false
     dbg('revived')
     SendNUIMessage({ action = 'hide' })
+    blurOff(400.0)
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)
     TriggerServerEvent('cdr_deathscreen:server:revived')
@@ -311,6 +334,7 @@ AddEventHandler('onResourceStop', function(res)
     if res == 'qbx_medical' then medicalOff = false end
     if res ~= GetCurrentResourceName() then return end
     medicalRespawn(true)
+    blurOff(0.0)
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)
 end)

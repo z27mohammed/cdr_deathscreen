@@ -25,9 +25,9 @@
     $('ringFill').style.strokeDashoffset = String(CIRC * (1 - left / state.total));
 
     const called = !!d.called;
-    app.classList.toggle('called', called);
+    app.classList.toggle('called', !!d.help);   // only when a medic is really coming
     if (called) app.classList.remove('calling');
-    $('status').textContent = t(called ? 'status_called' : 'status_bleeding');
+    $('status').textContent = t(d.help ? 'status_called' : 'status_bleeding');
     $('callHint').textContent = called ? t('hint_called') : (app.classList.contains('calling') ? t('hint_calling') : t('hint_call', state.callKey));
 
     const ems = $('ems');
@@ -39,6 +39,12 @@
     $('respawnHint').textContent = unlocked ? t('hint_respawn', state.respawnKey) : t('hint_wait', fmt(d.unlock));
   }
 
+  function hold(progress) {
+    const ring = $('ringHold');
+    ring.style.opacity = progress > 0 ? '1' : '0';
+    ring.style.strokeDashoffset = String(HOLD_CIRC * (1 - progress));
+  }
+
   window.addEventListener('message', (e) => {
     const d = e.data || {};
     switch (d.action) {
@@ -48,8 +54,8 @@
         document.documentElement.setAttribute('dir', d.rtl ? 'rtl' : 'ltr');
         document.documentElement.setAttribute('lang', d.lang || 'en');
         if (d.accent) document.documentElement.style.setProperty('--accent', d.accent);
-        app.classList.toggle('blur', !!d.blur);
         app.classList.remove('called', 'calling');
+        hold(0);
         $('title').textContent = t('title');
         $('bleedLabel').textContent = t('label_bleed');
         $('respawnBtn').textContent = t('btn_respawn');
@@ -63,12 +69,9 @@
       case 'tick':
         render(d);
         break;
-      case 'hold': {
-        const ring = $('ringHold');
-        ring.style.opacity = d.progress > 0 ? '1' : '0';
-        ring.style.strokeDashoffset = String(HOLD_CIRC * (1 - d.progress));
+      case 'hold':
+        hold(d.progress);
         break;
-      }
       case 'calling':
         app.classList.add('calling');
         $('callHint').textContent = t('hint_calling');
@@ -79,7 +82,7 @@
         break;
       case 'called':
         app.classList.remove('calling');
-        app.classList.add('called');
+        app.classList.toggle('called', !!d.help);
         break;
       case 'hide':
         app.classList.add('hidden');

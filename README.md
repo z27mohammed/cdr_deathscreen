@@ -1,11 +1,13 @@
 # cdr_deathscreen: free FiveM death screen for Qbox, QBCore and ESX
-> **v1.1.0, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+> **v1.1.1, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+
+**[▶ Try it in your browser](https://z27mohammed.github.io/cedar-demos/deathscreen/)**, nothing to install.
 
 A polished death screen: dimmed and blurred background, a big status line, a circular bleed-out ring and clear action hints. Not a copy of the GTA "WASTED" screen.
 
-<p><img src=".github/media/death.png" width="49%" alt="Death screen with bleed-out ring"> <img src=".github/media/death-arabic.png" width="49%" alt="Death screen with bleed-out ring, Arabic, right to left"></p>
+<p><a href="https://z27mohammed.github.io/cedar-demos/deathscreen/"><img src=".github/media/death.png" width="49%" alt="Death screen with bleed-out ring"></a> <a href="https://z27mohammed.github.io/cedar-demos/deathscreen/ar/"><img src=".github/media/death-arabic.png" width="49%" alt="Death screen with bleed-out ring, Arabic, right to left"></a></p>
 
-*UI renders: English and Arabic.*
+*UI renders: English and Arabic. Click one to try it.*
 
 **Want the menus, notifications and progress bars on your server to look good too?** That is Cedar UI, our paid interface kit with 6 themes: [try it in your browser](https://z27mohammed.github.io/cedar-demos/ui/).
 
@@ -45,6 +47,13 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 The client resurrects the ped at the hospital (works with any setup). The server asks the framework whether the character is down (Qbox and QBCore: dead or last stand, ESX: the dead state), clears those flags and, when present, fires the framework's own revive event: `qbx_medical`, `qb-ambulancejob` or `esx_ambulancejob`.
 
 ## Changelog
+**1.1.1** (2026-12-29):
+- The blur behind the screen now comes from the game itself. Until now the page tried to do it, and a page cannot blur the game: you only saw it darker. `Config.BlurBackground = false` turns it off.
+- Nobody on duty: calling a medic no longer says "Help is on the way".
+- The ring around the timer that fills while you hold [E] starts empty at every death.
+
+Your old `config.lua` keeps working.
+
 **1.1.0** (2026-12-28):
 - Seven new languages: Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands. Set them with `setr ox:locale`, for example `"de"` or `"pt-br"`.
 
