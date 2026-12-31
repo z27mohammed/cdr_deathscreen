@@ -61,6 +61,15 @@ end
 
 -- ---------------------------------------------------------------- helpers
 
+--- Asks the server and waits no longer than the given seconds. No answer counts as "no": it must never hold the screen for ever.
+local function ask(seconds, name, ...)
+    local args, answer = table.pack(...), nil
+    CreateThread(function() answer = table.pack(pcall(lib.callback.await, name, false, table.unpack(args, 1, args.n))) end)
+    local stop = GetGameTimer() + seconds * 1000
+    while not answer and GetGameTimer() < stop do Wait(0) end
+    if answer and answer[1] then return table.unpack(answer, 2, answer.n) end
+end
+
 -- Medical scripts disable most controls while the player is down
 local function pressed(control)
     return IsControlPressed(0, control) or IsDisabledControlPressed(0, control)
@@ -128,7 +137,7 @@ local function callMedic()
     callCooldownUntil = GetGameTimer() + 3000
     SendNUIMessage({ action = 'calling' })
     local coords = GetEntityCoords(cache.ped)
-    local ok, mode, count = lib.callback.await('cdr_deathscreen:call', false, coords)
+    local ok, mode, count = ask(10, 'cdr_deathscreen:call', coords)
     if not ok then
         SendNUIMessage({ action = 'callFailed' })
         notify(locale(mode or 'invalid'), 'error')
@@ -136,6 +145,7 @@ local function callMedic()
     end
     if mode ~= 'fallback' then sendDispatch(mode, coords) end
     called = true
+    callCooldownUntil = GetGameTimer() + Config.CallCooldown * 1000     -- the server refuses a call before that
     ems = tonumber(count) or ems
     helpComing = ems > 0
     if helpComing then notify(locale('call_sent'), 'success') else notify(locale('ems_none'), 'warning') end
@@ -168,7 +178,7 @@ local function respawn(auto)
     if respawnUnlockIn() > 0 and bleedLeft() > 0 then return end
     respawning = true
     local idx = nearestHospital(GetEntityCoords(cache.ped))
-    local ok, result = lib.callback.await('cdr_deathscreen:respawn', false, idx)
+    local ok, result = ask(60, 'cdr_deathscreen:respawn', idx)
     if not ok then
         respawning = false
         if auto then
@@ -183,7 +193,9 @@ local function respawn(auto)
 
     local h = Config.Hospitals[idx]
     DoScreenFadeOut(600)
-    while not IsScreenFadedOut() do Wait(50) end
+    -- the revive of esx_ambulancejob fades at the same time and may brighten the screen again before we saw it black
+    local black = GetGameTimer() + 1500
+    while not IsScreenFadedOut() and GetGameTimer() < black do Wait(0) end
     SendNUIMessage({ action = 'hide' })
     blurOff(400.0)
     SetNuiFocus(false, false)
@@ -226,7 +238,7 @@ end)
 -- ---------------------------------------------------------------- death / revive
 
 local function refreshEms()
-    local count = lib.callback.await('cdr_deathscreen:ems', false)
+    local count = ask(5, 'cdr_deathscreen:ems')
     if type(count) == 'number' then ems = count end
 end
 
@@ -255,9 +267,12 @@ local function holdLoop()
             end
             if now - lastTick >= 200 then
                 lastTick = now
+                if ems == 0 then helpComing = false end
+                -- the medic who is on duty now knows nothing of the call: the player may call again
+                if called and not helpComing and ems > 0 and now >= callCooldownUntil then called = false end
                 SendNUIMessage({
                     action = 'tick', bleed = bleedLeft(), unlock = respawnUnlockIn(),
-                    ems = ems, called = called, help = helpComing and ems > 0,
+                    ems = ems, called = called, help = helpComing,
                 })
                 blurOn()
                 if bleedLeft() <= 0 and not respawning then respawn(true) end

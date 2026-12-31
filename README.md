@@ -1,5 +1,5 @@
 # cdr_deathscreen: free FiveM death screen for Qbox, QBCore and ESX
-> **v1.1.1, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
+> **v1.1.2, free.** Made by Cedar Scripts. Support, feedback and bug reports: https://discord.gg/N7MJxzhPAS
 
 **[▶ Try it in your browser](https://z27mohammed.github.io/cedar-demos/deathscreen/)**, nothing to install.
 
@@ -47,6 +47,13 @@ A polished death screen: dimmed and blurred background, a big status line, a cir
 The client resurrects the ped at the hospital (works with any setup). The server asks the framework whether the character is down (Qbox and QBCore: dead or last stand, ESX: the dead state), clears those flags and, when present, fires the framework's own revive event: `qbx_medical`, `qb-ambulancejob` or `esx_ambulancejob`.
 
 ## Changelog
+**1.1.2** (2026-12-31):
+- Called a medic while nobody was on duty? As soon as a medic comes on duty you can call again, and the screen says so. The pause between two calls (`Config.CallCooldown`) stays.
+- ESX with the older `esx_ambulancejob`: the screen could stay for ever after a respawn, because both scripts fade the picture at the same time.
+- A question the server never answers no longer blocks the keys and the respawn.
+
+Your old `config.lua` keeps working.
+
 **1.1.1** (2026-12-29):
 - The blur behind the screen now comes from the game itself. Until now the page tried to do it, and a page cannot blur the game: you only saw it darker. `Config.BlurBackground = false` turns it off.
 - Nobody on duty: calling a medic no longer says "Help is on the way".
